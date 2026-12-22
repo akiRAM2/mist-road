@@ -602,24 +602,27 @@ export function creditsTexture() {
     const lines: [number, string][] = [
       [40, 'CREDITS / 使用素材'],
       [25, 'Poly Haven  (CC0)  polyhaven.com'],
-      [21, '  Dead Tree Trunk 02, Root Cluster 01 — Jenelle van Heerden, Rico Cilliers'],
-      [21, '  Fern 02, Grass Medium 01, Nettle Plant, Forest Ground 04 — Rob Tuytel, Rico Cilliers'],
-      [21, '  Jacaranda Tree — Rob Tuytel, Rico Cilliers      Shrub 02, Dry Branches Medium 01 — Rico Cilliers'],
-      [21, '  Brown Mud 03, Brown Mud Leaves 01 — Rob Tuytel'],
-      [21, '  Muddy Tracks, Gravel Road — Amal Kumar'],
-      [21, '  Rock Moss Set 01 — Kless Gyzen      Mud Forest — eye-candy.xyz'],
+      [20, '  Dead Tree Trunk 02, Root Cluster 01 — Jenelle van Heerden, Rico Cilliers'],
+      [20, '  Fern 02, Grass Medium 01, Nettle Plant, Forest Ground 04 — Rob Tuytel, Rico Cilliers'],
+      [20, '  Jacaranda Tree — Rob Tuytel, Rico Cilliers      Muddy Tracks, Gravel Road — Amal Kumar'],
+      [20, '  Shrub 02, Dry Branches Medium 01 — Rico Cilliers'],
+      [20, '  Brown Mud 03, Brown Mud Leaves 01 — Rob Tuytel'],
+      [20, '  Rock Moss Set 01 — Kless Gyzen      Mud Forest — eye-candy.xyz'],
       [25, 'Fonts  (SIL Open Font License 1.1, full text in OFL.txt)'],
-      [21, '  Shippori Antique B1 (c) 2020, Shippori Mincho B1 (c) 2021 — FONTDASH'],
-      [21, '  Dela Gothic One (c) 2020 — The Dela Gothic Project Authors (artakana)'],
-      [25, 'Models / Sound'],
-      [21, '  Flashlight — akiRAM (MIT)    Light truck — Tripo AI'],
-      [21, '  Other models, textures, sounds — generated / procedural'],
+      [20, '  Shippori Antique B1 (c) 2020, Shippori Mincho B1 (c) 2021 — FONTDASU'],
+      [20, '  Dela Gothic One (c) 2020 — The Dela Gothic Project Authors (artakana)'],
+      [25, 'Models'],
+      [20, '  Flashlight — akiRAM (MIT)      Light truck, Maneki-neko, Jizo — Tripo AI'],
+      [20, '  Other models, textures — generated / procedural'],
+      [25, 'Sound effects / 効果音'],
+      [20, '  Ambience, footsteps, collapse, creaks, etc. — Stable Audio 3 (Stability AI)'],
+      [20, '  Cat, birds — procedural'],
       [25, 'World: MIST ROAD — akiRAM'],
     ]
-    let y = 78
+    let y = 66
     for (const [size, text] of lines) {
       ctx.font = `${size}px ${JP_FONT}`
-      if (size >= 25) y += size * .5
+      if (size >= 25) y += size * .3
       ctx.fillText(text, 56, y)
       y += size * 1.32
     }
@@ -648,7 +651,7 @@ export function creditsTexture() {
     for (let i = 0; i < 900; i++) {
       const edge = r()
       const x = r() * W
-      const yy = H - Math.pow(r(), 2.4) * (edge < .8 ? 190 : 520)
+      const yy = H - Math.pow(r(), 2.4) * (edge < .8 ? 95 : 520)
       const xx = edge < .8 ? x : (r() < .5 ? Math.pow(r(), 3) * 140 : W - Math.pow(r(), 3) * 140)
       ctx.fillStyle = `rgba(${14 + r() * 20},${16 + r() * 22},${10 + r() * 12},${.12 + r() * .3})`
       ctx.beginPath(); ctx.arc(xx, yy, 1.5 + r() * 9, 0, 7); ctx.fill()
