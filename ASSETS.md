@@ -54,7 +54,7 @@
 
 ## 効果音（SE）
 
-`se01`〜`se10` は、Stability AI の音声生成モデル [Stable Audio 3 medium](https://huggingface.co/stabilityai/stable-audio-3-medium) の出力です。KanaWorks_AI の Audio Studio MCP を使って手元の PC で生成し、切り出しと音量の調整をしました。
+`se01`〜`se10` と `se13` は、Stability AI の音声生成モデル [Stable Audio 3 medium](https://huggingface.co/stabilityai/stable-audio-3-medium) の出力です。KanaWorks_AI の Audio Studio MCP を使って手元の PC で生成し、切り出しと音量の調整をしました。
 
 | ファイル | 内容 | 出どころ |
 | --- | --- | --- |
@@ -62,7 +62,8 @@
 | `se02_tunnel_amb` | 隧道の環境音 | Stable Audio 3 |
 | `se03_step_water_*` | 水の中の足音 | Stable Audio 3 |
 | `se04_step_road_*` | 泥と砂利の足音 | Stable Audio 3 |
-| `se05_step_tunnel_*` | 隧道の足音 | Stable Audio 3 |
+| `se03_step_water_tunnel_*` | 隧道の中の水の足音（響き付き） | Stable Audio 3 の足音に、`art/tunnelverb.py` で合成した隧道の響きを焼き込み |
+| `se05_step_tunnel_*` | 隧道の足音（響き付き） | Stable Audio 3 の足音に、`art/tunnelverb.py` で合成した隧道の響きを焼き込み |
 | `se06_collapse_*` | 土砂の崩れる音 | Stable Audio 3 |
 | `se07_creak_*` | 金属のきしみ | Stable Audio 3 |
 | `se08_click_*` | 懐中電灯のスイッチ | Stable Audio 3 |
@@ -70,6 +71,7 @@
 | `se10_bubble_*` | 泥の泡立ち | Stable Audio 3 |
 | `se11_meow` | 猫の声 | `art/meow.mjs` で合成 |
 | `se12_birds_*` | 枝のきしみと鳥の羽音 | `art/birds.mjs` で合成 |
+| `se13_owl_*` | 遠くのフクロウの声 | Stable Audio 3 |
 
 モデルは [Stability AI Community License](https://stability.ai/community-license-agreement) で提供されています。同ライセンスは、出力を基盤となる生成 AI モデルの作成や改良に使うことを禁じています。モデル自体はこのリポジトリに含みません。
 

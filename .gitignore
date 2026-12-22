@@ -25,6 +25,7 @@ dist/
 !/art/**/
 !/art/**/*.mjs
 !/art/**/*.cjs
+!/art/tunnelverb.py
 !/art/PROMPT.md
 !/art/jizo/README.md
 !/art/package.json

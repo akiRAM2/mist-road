@@ -11,12 +11,15 @@ export const SFX = {
   stepWater: ['se03_step_water_1', 'se03_step_water_2', 'se03_step_water_3', 'se03_step_water_4', 'se03_step_water_5', 'se03_step_water_6', 'se03_step_water_7', 'se03_step_water_8'],
   stepRoad: ['se04_step_road_1', 'se04_step_road_2', 'se04_step_road_3', 'se04_step_road_4', 'se04_step_road_5', 'se04_step_road_6', 'se04_step_road_7', 'se04_step_road_8'],
   stepTunnel: ['se05_step_tunnel_1', 'se05_step_tunnel_2', 'se05_step_tunnel_3', 'se05_step_tunnel_4', 'se05_step_tunnel_5', 'se05_step_tunnel_6', 'se05_step_tunnel_7', 'se05_step_tunnel_8'],
+  // 隧道の中の足音は響きを焼き込んである（実行時に畳み込みをしない）
+  stepWaterTunnel: ['se03_step_water_tunnel_1', 'se03_step_water_tunnel_2', 'se03_step_water_tunnel_3', 'se03_step_water_tunnel_4', 'se03_step_water_tunnel_5', 'se03_step_water_tunnel_6'],
   collapse: ['se06_collapse_1', 'se06_collapse_2', 'se06_collapse_3'],
   creak: ['se07_creak_1', 'se07_creak_2', 'se07_creak_3'],
   click: ['se08_click_1', 'se08_click_2', 'se08_click_3', 'se08_click_4'],
   plunge: ['se09_plunge_1', 'se09_plunge_2', 'se09_plunge_3'],
   meow: ['se11_meow'],
   birds: ['se12_birds_1', 'se12_birds_2'],
+  owl: ['se13_owl_1', 'se13_owl_2', 'se13_owl_3', 'se13_owl_4'],
   bubble: ['se10_bubble_1', 'se10_bubble_2', 'se10_bubble_3'],
 } as const
 export type SfxGroup = keyof typeof SFX

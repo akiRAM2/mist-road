@@ -73,7 +73,7 @@ export function Ambience({ volume = 1 }: { volume?: number }) {
       master.gain.linearRampToValueAtTime(0.9 * volume, ac.currentTime + 4)
       master.connect(a.out)
 
-      void preload('click', 'stepWater', 'stepRoad', 'stepTunnel', 'collapse', 'creak', 'plunge', 'bubble', 'meow', 'birds')
+      void preload('owl', 'click', 'stepWater', 'stepRoad', 'stepTunnel', 'stepWaterTunnel', 'collapse', 'creak', 'plunge', 'bubble', 'meow', 'birds')
 
       // 環境音ループ（外の湿地 / 坑内）
       let swamp: GainNode | null = null
@@ -180,6 +180,16 @@ export function Ambience({ volume = 1 }: { volume?: number }) {
         later(birds, rand(70000, 160000))
       }
       later(birds, rand(40000, 70000))
+
+      // 外にいるあいだ、遠くの木立でフクロウが静かに鳴く（20〜35 m 先、高さ 8 m ほど）
+      const owl = () => {
+        if (s < S_PORTAL - 2) {
+          const a = Math.random() * Math.PI * 2, d = rand(20, 35)
+          play('owl', { at: [feet[0] + Math.cos(a) * d, feet[1] + rand(7, 10), feet[2] + Math.sin(a) * d], ref: 8, gain: 0.55, detune: 0.03, dest: master })
+        }
+        later(owl, rand(45000, 100000))
+      }
+      later(owl, rand(12000, 25000))
 
       // 枯れ枝がパキッと折れて、葉を擦りながら落ちる（外だけ。高さ 2 m ほど）。音は合成して 3 種類作っておく
       const snaps = [0, 1, 2].map(k => {
@@ -315,8 +325,9 @@ export function Ambience({ volume = 1 }: { volume?: number }) {
           stride = rand(0.66, 0.78)
           const water = inWater(lat, s)
           const tunnelFloor = s > S_PORTAL && Math.abs(lat) < TUNNEL_HALF + 0.5
-          const group = water ? 'stepWater' : tunnelFloor ? 'stepTunnel' : 'stepRoad'
-          play(group, { at: feet, ref: 1.2, gain: (water ? 0.5 : tunnelFloor ? 0.36 : 0.4) * rand(0.8, 1.05), detune: 0.05, dest: master })
+          const group = water ? (tunnelFloor ? 'stepWaterTunnel' : 'stepWater') : tunnelFloor ? 'stepTunnel' : 'stepRoad'
+          // 隧道の中は響きの尾が重なるので、立体音響（HRTF）を通さず軽く鳴らす
+          play(group, { at: tunnelFloor ? undefined : feet, ref: 1.2, gain: (water ? 0.5 : tunnelFloor ? 0.36 : 0.4) * rand(0.8, 1.05), detune: 0.05, dest: master })
         }
       }
     }

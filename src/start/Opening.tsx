@@ -125,7 +125,9 @@ export function Opening({ onShown, onOpen }: {
           float w=1./projectionMatrix[0][0], h=1./projectionMatrix[1][1];
           float fill=mix(.84,.56,smoothstep(.6,1.6,w/h));
           float k=min(w*fill,uMaxHalf);
-          gl_Position=projectionMatrix*vec4((position.x+offset*uTrack)*k*4.,position.y*k*4.,-4.,1.);
+          // 画面の中心から上へ、上端までの 36%（VR は約 11 度まで）ずらす
+          float up=min(h*.36,uMaxHalf*.5);
+          gl_Position=projectionMatrix*vec4((position.x+offset*uTrack)*k*4.,(position.y*k+up)*4.,-4.,1.);
         }`,
       fragmentShader: /* glsl */ `
         uniform sampler2D uMap; uniform float uAlpha; varying vec2 vUv;
