@@ -1,0 +1,37 @@
+# 依存・ビルド出力・アップロード先の記録
+node_modules/
+dist/
+.xrift/
+
+# 環境変数・ログ
+.env
+.env.*
+*.log
+.DS_Store
+
+# 手元の記録と検証出力（ログや画像に個人の環境が写り込むことがある）
+/HANDOFF.md
+/article/
+/checks/
+/_se_raw/
+/_se_out/
+
+# どこからも読み込んでいない旧コード
+/src/unused/
+
+# 制作用の素材は、加工スクリプトと説明だけを公開する。
+# 元データの入手先は ASSETS.md。ログと生成の指示文は含めない。
+/art/**
+!/art/**/
+!/art/**/*.mjs
+!/art/**/*.cjs
+!/art/PROMPT.md
+!/art/jizo/README.md
+!/art/package.json
+!/art/package-lock.json
+!/art/fonts/subset.sh
+!/art/fonts/chars.txt
+!/art/fonts/OFL.txt
+!/art/flashlight_src/Resources/LICENSE
+/art/node_modules/
+/art/**/backup_*/

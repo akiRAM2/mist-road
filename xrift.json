@@ -1,0 +1,18 @@
+{
+  "world": {
+    "distDir": "./dist",
+    "buildCommand": "npm run build",
+    "title": "MIST ROAD — 沼の一本道",
+    "description": "沼尻隧道まで、往路約2分の肝試し。街灯の下の木箱から懐中電灯を持ち、枝垂れ柳が覆う半水没の一本道へ。泥に沈むロードコーンの反射帯をたどってください。隧道で電話が鳴っても、出ないでください。PCではGキーでライトを持ったり置いたりでき、クリックで点灯を切り替えます。",
+    "thumbnailPath": "thumbnail.png",
+    "physics": { "gravity": 9.81, "allowInfiniteJump": false },
+    "camera": { "near": 0.05, "far": 320 },
+    "ignore": [
+      "**/*.js.map",
+      "**/index.html",
+      "**/__federation_shared_*.js",
+      "**/rapier.es-*.js",
+      "**/hls-*.js"
+    ]
+  }
+}
