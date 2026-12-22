@@ -47,6 +47,7 @@
 | --- | --- | --- |
 | `weathering.webp` | コンクリート・錆・落ち葉 | OpenAI の画像生成（[指示文](art/PROMPT.md)） |
 | `soil.webp`、`soil-normal.webp` | 土4種 | OpenAI の画像生成。`art/pack_soil.mjs` で加工 |
+| `flashlight_cookie.webp` | 懐中電灯の光の模様 | `scripts/make-cookie.mjs` で計算して生成 |
 | `sign_flood.webp` | 「冠水注意」の標識 | Codex で制作（作者の記憶による。制作記録は残っていない） |
 | `thumbnail.png` | サムネイル | このワールドの画面 |
 

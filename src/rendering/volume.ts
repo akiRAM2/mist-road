@@ -75,7 +75,7 @@ uniform vec3 uMistSky, uMistGlow, uMistIndoor, uShadowFloor;
 float torchScatter(vec3 p, vec4 src, vec3 axis){
   vec3 v=p-src.xyz;
   float d2=dot(v,v);
-  float cone=smoothstep(.881,.995,dot(v,axis)*inversesqrt(d2+.0001));
+  float cone=smoothstep(.9276,.9972,dot(v,axis)*inversesqrt(d2+.0001));
   return src.w*cone*(.22+.78*cone)/(1.+.075*d2)*smoothstep(.08,1.8,d2);
 }
 vec3 inMist(vec3 base, vec3 worldPos){

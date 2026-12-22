@@ -1,7 +1,7 @@
-import { SwitchFade, VoltageDip } from '../shared/dimming'
+import { ContactFlicker, SwitchFade } from '../shared/dimming'
 import { compact } from '../shared/quality'
 import { useCallback, useMemo, useRef } from 'react'
-import { useFrame, useThree } from '@react-three/fiber'
+import { useFrame, useLoader, useThree } from '@react-three/fiber'
 import { useGLTF } from '@react-three/drei'
 import { Grabbable, useInstanceState, useXRift, type GrabbableTransform } from '@xrift/world-components'
 import {
@@ -14,12 +14,12 @@ import {
   Raycaster,
   Vector2,
   SpotLight,
+  TextureLoader,
   Vector3,
   type Material,
 } from 'three'
 import { beams } from '../rendering/beams'
 import { PALETTE } from '../shared/constants'
-import { getLightCookie } from '../rendering/cookie'
 import { playSwitchClick } from '../audio/clickSound'
 
 /** 開発確認用: 1 本目を「自分が手に持っている」扱いでカメラに付ける（?torch） */
@@ -31,7 +31,9 @@ const Y_FLIP = new Quaternion()
   .multiply(new Quaternion().setFromAxisAngle(new Vector3(1, 0, 0), 0.028))
 const HAND_OFFSET = new Vector3(0.22, -0.28, -0.35)
 
-const ANGLE = 0.55
+// 照らす円の広さ（半角、ラジアン）。変えるときは、霧の光の筋と反射材の光る範囲
+// （uTorchA を使うシェーダーの cone = smoothstep(...)）も同じ比率でそろえる
+const ANGLE = Math.atan(0.75 * Math.tan(0.55))
 
 let env: CubeTexture | null = null
 /** 懐中電灯の金属にだけ使う小さな夜の環境マップ。上は藍色の空、横に遠い街灯のにじみ、下は暗い水面。 */
@@ -99,8 +101,6 @@ export type FlashlightProps = {
   shadow?: boolean
   intensity?: number
   color?: string
-  /** 電池の弱った懐中電灯（たまに暗くなる） */
-  weak?: boolean
 }
 
 /**
@@ -108,7 +108,7 @@ export type FlashlightProps = {
  * 点灯状態はインスタンス内で共有する。
  *
  */
-export function Flashlight({ index, id, transform, shadow = false, intensity = 220, color = '#' + PALETTE.torchA.getHexString(), weak = false }: FlashlightProps) {
+export function Flashlight({ index, id, transform, shadow = false, intensity = 220, color = '#' + PALETTE.torchA.getHexString() }: FlashlightProps) {
   const { baseUrl } = useXRift()
   const { scene } = useGLTF(`${baseUrl}flashlight.glb`)
   const model = useMemo(() => cloneModel(scene), [scene])
@@ -119,13 +119,16 @@ export function Flashlight({ index, id, transform, shadow = false, intensity = 2
 
   const lightRef = useRef<SpotLight>(null)
   const target = useMemo(() => new Object3D(), [])
-  const cookie = useMemo(() => (shadow ? getLightCookie() : null), [shadow])
+  // 配光の模様（scripts/make-cookie.mjs で焼いた画像）。2 本とも同じ画像を使う
+  const cookie = useLoader(TextureLoader, `${baseUrl}flashlight_cookie.webp`)
+  cookie.colorSpace = SRGBColorSpace
   const bulb = useMemo(() => (model.getObjectByName('Bulb') as Mesh | undefined)?.material as MeshStandardMaterial | undefined, [model])
   const lens = useMemo(() => (model.getObjectByName('Lens') as Mesh | undefined)?.material as MeshStandardMaterial | undefined, [model])
 
   const tmpP = useMemo(() => new Vector3(), [])
   const tmpT = useMemo(() => new Vector3(), [])
-  const weakState = useRef(new VoltageDip(8))
+  // 接触不良のちらつき。約 1 分に 1 回、2〜3 回続けて暗くなる。2 本がそろわないように最初の時刻をばらす
+  const flicker = useMemo(() => new ContactFlicker(20 + Math.random() * 40), [])
   const switchFade = useRef(new SwitchFade())
 
   // 自分が持っている間は、PC / スマホでは視線の方向へライトを向ける
@@ -197,7 +200,7 @@ export function Flashlight({ index, id, transform, shadow = false, intensity = 2
     }
 
     const switched = switchFade.current.step(torch ? devTorch.lit : onRef.current,delta)
-    const power = switched * (weak ? weakState.current.step(delta) : 1)
+    const power = switched * flicker.step(delta)
     light.intensity = intensity * power
     if (bulb) bulb.emissiveIntensity = .1 + 3.6 * power
     if (lens) lens.opacity = 0.1 + 0.22 * power
@@ -227,7 +230,7 @@ export function Flashlight({ index, id, transform, shadow = false, intensity = 2
           intensity={0}
           distance={46}
           angle={ANGLE}
-          penumbra={shadow ? 0.35 : 0.55}
+          penumbra={0.35}
           decay={1.46}
           map={cookie}
           castShadow={shadow}

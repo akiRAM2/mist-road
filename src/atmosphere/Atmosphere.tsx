@@ -102,7 +102,7 @@ export function Motes({ count = 540 }: { count?: number }) {
             vec3 d = p - lp;
             float dist = length(d);
             float c = dot(d / max(dist, 0.001), ld);
-            float cone = smoothstep(0.914, 0.994, c);
+            float cone = smoothstep(0.949, 0.9966, c);
             return power * cone / (1.0 + dist * dist * 0.035) * smoothstep(0.25, 1.0, dist);
           }
 

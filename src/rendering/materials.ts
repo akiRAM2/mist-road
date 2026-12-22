@@ -280,7 +280,7 @@ export function makeRetroMaterial({ retro = 0.9, returnGain = 6.5, tapeMask = fa
        float mirrorReturn(vec4 torch, vec3 axis){
          vec3 mt=vec3(torch.x,-torch.y,torch.z), ma=vec3(axis.x,-axis.y,axis.z);
          vec3 toP=vDirtP-mt; float d=length(toP);
-         float cone=smoothstep(.84,.97,dot(toP/d,ma));
+         float cone=smoothstep(.9,.9828,dot(toP/d,ma));
          float align=smoothstep(.9,.996,dot(normalize(cameraPosition-vDirtP),-toP/d));
          float F=.02+.98*pow(1.-clamp(abs(toP.y)/d,0.,1.),5.);
          return torch.w*cone*align*F/(1.+d*d*.03);

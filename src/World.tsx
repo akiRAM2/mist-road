@@ -264,7 +264,6 @@ function Road({ preview = false }: WorldProps) {
       <Flashlight
         index={1}
         id="flashlight-b"
-        weak
         intensity={82}
         color={'#' + PALETTE.torch.getHexString()}
         transform={{ position: { x: -1.85, y: CRATE_TOP - 0.002, z: 1.7 }, rotation: { x: -0.045, y: 0.83, z: Math.PI / 2 - 0.07 } }}

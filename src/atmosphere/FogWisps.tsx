@@ -77,7 +77,7 @@ export function FogWisps({ count = 46, dither = false }: { count?: number; dithe
       varying float vSeed;
       float beam(vec4 t, vec3 axis) {
         vec3 d = vWp - t.xyz; float l = length(d);
-        return t.w * smoothstep(.86, .985, dot(d / max(l, .001), axis)) / (1. + l * l * .05);
+        return t.w * smoothstep(.914, .9916, dot(d / max(l, .001), axis)) / (1. + l * l * .05);
       }
       void main() {
         vec2 q = vUv - .5;

@@ -492,7 +492,7 @@ export function RetroBloom() {
           float d = length(toP);
           if (d < 0.15 || d > 58.0) return 0.0;
           vec3 dir = toP / d;
-          float cone = smoothstep(0.835, 0.992, dot(dir, ax));
+          float cone = smoothstep(0.8965, 0.9955, dot(dir, ax));
           if (cone < 0.001) return 0.0;
           vec3 toObs = normalize(obs - aPos);
           // 再帰反射アライメント（手元ライトほど強く、離れると急減）

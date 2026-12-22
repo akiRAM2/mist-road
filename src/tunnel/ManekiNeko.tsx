@@ -66,7 +66,7 @@ function halo() {
       float shine(vec4 torch, vec3 axis, vec3 eye){
         vec3 toEye=eye-torch.xyz;
         float d=length(toEye);
-        float cone=smoothstep(.82,.97,dot(toEye/d,axis));
+        float cone=smoothstep(.886,.9828,dot(toEye/d,axis));
         // 光源・目・視点がほぼ一直線のときだけ返ってくる
         // 三人称ではカメラではなくアバターの頭を観測者にする（再帰反射材と同じ扱い）
         vec3 observer=uObserver.w>.5?uObserver.xyz+vec3(0.,.55,0.):cameraPosition;
