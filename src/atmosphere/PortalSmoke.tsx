@@ -7,7 +7,7 @@ import { air } from '../rendering/volume'
 /**
  * 坑口から外へ、ゆっくり這い出してくる薄い煙。
  * 坑内の奥で生まれた板が道沿いに外へ流れ、坑口を出たところで広がりながら上へ逃げて消える。
- * 普段はほとんど見えない灰色で、懐中電灯の光の筋に入ったときだけ白く浮かぶ。
+ * 普段はほとんど見えない灰色で、懐中電灯の光の筋に入ったときだけ淡く浮かぶ。色は坑口の外の霧に合わせる。
  */
 export function PortalSmoke({ count = 34 }: { count?: number }) {
   const geo = useMemo(() => {
@@ -36,7 +36,7 @@ export function PortalSmoke({ count = 34 }: { count?: number }) {
       uniforms: {
         ...air, uTime: { value: 0 },
         uMouth: { value: mouth }, uOut: { value: out }, uSide: { value: side }, uHalf: { value: TUNNEL_HALF },
-        uColor: { value: new Color('#5d6466') }, uLit: { value: new Color('#d6d6c9') },
+        uColor: { value: new Color('#59615f') }, uLit: { value: new Color('#c0c6be') },
       },
       vertexShader: /* glsl */`
         attribute vec4 aOff;

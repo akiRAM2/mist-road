@@ -341,9 +341,10 @@ function useTunnelMats(side: 1 | -1) {
     return {
       detail: c(new MeshStandardMaterial({ map: concrete, vertexColors: true, color: '#ffffff', roughness: 0.55, side: DoubleSide }), 't-detail'),
       lining: weatherLining(c(new MeshStandardMaterial({ map: concrete, color: '#adaea6', roughnessMap: concrete, roughness: 1.8, bumpMap: concrete, bumpScale: 0.035 }), 't-lining')),
-      portal: c(new MeshStandardMaterial({ map: masonry.map, color: '#cfcdc0', emissive: '#15262b', emissiveIntensity: .42, roughness: .93, bumpMap: masonry.bump, bumpScale: 2.2 }), 't-portal'),
-      portalTrim: c(new MeshStandardMaterial({ map: dressed.map, bumpMap: dressed.bump, bumpScale: 1.65, vertexColors: true, color: '#dad6c8', emissive: '#15262b', emissiveIntensity: .38, roughness: .94, metalness: 0 }), 'portal-trim'),
-      plaque: c(new MeshStandardMaterial({ map: plaqueTexture(), emissiveMap: plaqueTexture(), emissive: '#6b888e', emissiveIntensity:.57, roughness: 0.76, metalness: 0.05 }), 't-plaque'),
+      // 壁を自分で光らせない（emissive で底上げすると、壁だけ明るさが一定になり合成のように浮く）
+      portal: c(new MeshStandardMaterial({ map: masonry.map, color: '#cfcdc0', roughness: .93, bumpMap: masonry.bump, bumpScale: 2.2 }), 't-portal'),
+      portalTrim: c(new MeshStandardMaterial({ map: dressed.map, bumpMap: dressed.bump, bumpScale: 1.65, vertexColors: true, color: '#dad6c8', roughness: .94, metalness: 0 }), 'portal-trim'),
+      plaque: c(new MeshStandardMaterial({ map: plaqueTexture(), emissiveMap: plaqueTexture(), emissive: '#85857a', emissiveIntensity:.16, roughness: 0.76, metalness: 0.05 }), 't-plaque'),
       rock: c(new MeshStandardMaterial({ map: concrete, color: '#987862', roughness: 0.68, flatShading: true }), 't-rock'),
       slab: c(new MeshStandardMaterial({ map: tunnelTexture(), bumpMap: tunnelTexture(), bumpScale: .6, color: '#8a877e', roughness: 0.85 }), 't-slab'),
       patch: c(new MeshStandardMaterial({ map: tunnelTexture(), bumpMap: tunnelTexture(), bumpScale: 1.2, color: '#7f7d74', roughness: 0.9 }), 't-patch'),

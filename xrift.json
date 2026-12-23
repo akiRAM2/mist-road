@@ -3,7 +3,7 @@
     "distDir": "./dist",
     "buildCommand": "npm run build",
     "title": "MIST ROAD — 沼の一本道",
-    "description": "沼尻隧道まで、往路約2分の肝試し。街灯の下の木箱から懐中電灯を持ち、枝垂れ柳が覆う半水没の一本道へ。泥に沈むロードコーンの反射帯をたどってください。隧道で電話が鳴っても、出ないでください。PCではGキーでライトを持ったり置いたりでき、クリックで点灯を切り替えます。",
+    "description": "霧の深い沼に、半分水に沈んだ道が残っています。街灯の下の木箱に懐中電灯が乗っているので、手に取って進んでください。光り返す反射材をたどっていくと、古い隧道に着きます。2分ほどの雰囲気ホラワです（ジャンプスケアなし）。",
     "thumbnailPath": "thumbnail.png",
     "physics": { "gravity": 9.81, "allowInfiniteJump": false },
     "camera": { "near": 0.05, "far": 320 },

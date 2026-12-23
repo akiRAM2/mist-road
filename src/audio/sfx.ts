@@ -6,6 +6,7 @@ import { FileLoader } from 'three'
  */
 
 export const SFX = {
+  title: ['bgm_title'],
   swampAmb: ['se01_swamp_amb'],
   tunnelAmb: ['se02_tunnel_amb'],
   stepWater: ['se03_step_water_1', 'se03_step_water_2', 'se03_step_water_3', 'se03_step_water_4', 'se03_step_water_5', 'se03_step_water_6', 'se03_step_water_7', 'se03_step_water_8'],
@@ -34,13 +35,13 @@ export function setSfxBase(url: string) {
   base = url
 }
 
-/** 共有の AudioContext。ユーザー操作の中から最初に呼ぶこと。 */
-export function audio(): { ctx: AudioContext; out: GainNode } | null {
-  if (typeof window === 'undefined') return null
+/** 共有の AudioContext を作るだけ（鳴らさない）。作るのに 0.1 秒ほど止まるので、準備中に済ませておく */
+export function prepareAudio(): boolean {
+  if (typeof window === 'undefined') return false
   if (!ctx) {
     const Ctor =
       window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext
-    if (!Ctor) return null
+    if (!Ctor) return false
     // iPhone の消音スイッチ（マナーモード）中も鳴らす（iOS 17 以降の Safari）
     const session = (navigator as unknown as { audioSession?: { type: string } }).audioSession
     if (session) try { session.type = 'playback' } catch { /* 未対応 */ }
@@ -48,6 +49,12 @@ export function audio(): { ctx: AudioContext; out: GainNode } | null {
     out = ctx.createGain()
     out.connect(ctx.destination)
   }
+  return true
+}
+
+/** 共有の AudioContext。ユーザー操作の中から最初に呼ぶこと。 */
+export function audio(): { ctx: AudioContext; out: GainNode } | null {
+  if (!prepareAudio() || !ctx) return null
   if (ctx.state !== 'running') unlock(ctx)
   return { ctx, out: out! }
 }

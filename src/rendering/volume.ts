@@ -55,6 +55,8 @@ export const air = {
   uMistGlow: {value:PALETTE.mistGlow},
   uMistIndoor: {value:PALETTE.mistIndoor},
   uShadowFloor: {value:PALETTE.shadowFloor},
+  /** 懐中電灯の漏れ光：明るさ、光が届く端と中心の cos、距離の減衰 */
+  uLeak: {value:new Vector4(.32,.2,.95,.05)},
 }
 export function updateAir(x:number,z:number,t:number,dt:number) {
   const {s}=toLocal(x,z)
@@ -71,6 +73,7 @@ export const mistGLSL = /* glsl */ `
 uniform sampler2D uMist;
 uniform vec4 uAir, uTorchA, uTorchB;
 uniform vec3 uAxisA, uAxisB;
+uniform vec4 uLeak;
 uniform vec3 uMistSky, uMistGlow, uMistIndoor, uShadowFloor;
 float torchScatter(vec3 p, vec4 src, vec3 axis){
   vec3 v=p-src.xyz;
@@ -78,15 +81,26 @@ float torchScatter(vec3 p, vec4 src, vec3 axis){
   float cone=smoothstep(.9276,.9972,dot(v,axis)*inversesqrt(d2+.0001));
   return src.w*cone*(.22+.78*cone)/(1.+.075*d2)*smoothstep(.08,1.8,d2);
 }
+// 光の筋の外へ漏れる光と照り返し。壁・柵・木・地面が同じ光を受けるので、筋の外でも形と距離がつながって見える
+float spillFrom(vec4 src, vec3 axis, vec3 p, vec3 n){
+  vec3 v=src.xyz-p;
+  float d2=dot(v,v);
+  v*=inversesqrt(d2+.0001);
+  float wide=smoothstep(uLeak.y,uLeak.z,-dot(v,axis));
+  return src.w*wide*wide*max(0.,(dot(n,v)+.2)/1.2)/(1.+uLeak.w*d2);
+}
+vec3 torchSpill(vec3 p, vec3 n){
+  return uLeak.x*vec3(1.,.81,.68)*(spillFrom(uTorchA,uAxisA,p,n)+spillFrom(uTorchB,uAxisB,p,n));
+}
 vec3 inMist(vec3 base, vec3 worldPos){
   vec3 ray=worldPos-cameraPosition;
   float dist=max(length(ray),.001);
   ray/=dist;
   float span=min(dist,31.);
-  // 刻み幅は一定で、標本は世界に固定した面 dot(p,ray)=k*stepM の間に置く。
-  // 視点が動いても標本点が霧の中を滑らないので、歩くたびに濃淡が揺れない。
-  float stepM=31./float(MIST_STEPS);
-  float a0=-mod(dot(cameraPosition,ray),stepM);
+  // 刻みはカメラから同じ距離に置き、手元ほど細かくする（境目 = 31 u (.25+.75u)）。
+  // 世界に固定した面に合わせると、原点から遠い坑内では隣の画素どうしで読む深さがずれ、懐中電灯の霧に斜めの縞が出る。
+  // 手元が粗いと、歩くたびに光の筋の明るさが揺れる。測り方は checks/stripe。
+  float reached=0.;
   float jitter=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.005837))));
   float transmittance=1.;
   vec3 scatter=vec3(0.);
@@ -96,10 +110,11 @@ vec3 inMist(vec3 base, vec3 worldPos){
   // 水面を横切る低い霧と、少し遅れて流れる上層。座標はカメラに追従させない。
   vec2 drift=-uAir.x*vec2(.019,.007);
   vec2 curl=.021*vec2(sin(uAir.x*.44),cos(uAir.x*.31));
+  float backCone=uAir.w*smoothstep(.94,.997,-(mat3(viewMatrix)*ray).z);
   for(int i=0;i<MIST_STEPS;++i){
-    float a=a0+float(i)*stepM;
-    float lo=max(a,0.);
-    float hi=i==MIST_STEPS-1?span:min(a+stepM,span);
+    float u=float(i+1)/float(MIST_STEPS);
+    float lo=reached, hi=min(31.*u*(.25+.75*u),span);
+    reached=hi;
     float len=hi-lo;
     if(len<=0.)break;
     float depth=mix(lo,hi,.47+.06*jitter);
@@ -118,8 +133,9 @@ vec3 inMist(vec3 base, vec3 worldPos){
     float beam=torchScatter(p,uTorchA,uAxisA)+torchScatter(p,uTorchB,uAxisB);
     vec3 toLamp=p-vec3(-2.25,5.4,.6);
     float sodium=uAir.z*smoothstep(.55,.97,-toLamp.y*inversesqrt(.1+dot(toLamp,toLamp)))/(1.+.28*dot(toLamp,toLamp));
-    beam+=uAir.w*smoothstep(.94,.997,-(mat3(viewMatrix)*ray).z)/(1.+.075*depth*depth);
-    scatter+=weight*(ambient*(.91+.49*low*tendril)+vec3(.113,.103,.081)*beam+vec3(.53,.31,.13)*sodium);
+    beam+=backCone/(1.+.075*depth*depth);
+    // 光の筋の色はほぼ無彩色にする（暖色だと坑内の霧だけ茶色く、青緑だと霧だけ青く浮く）
+    scatter+=weight*(ambient*(.91+.49*low*tendril)+vec3(.098,.105,.097)*beam+vec3(.53,.31,.13)*sodium);
   }
   // 屋外だけ影の底を足す（坑内は暗いまま）
   return base*transmittance+scatter+uShadowFloor*uAir.y;

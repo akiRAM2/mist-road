@@ -7,6 +7,7 @@ import {
 import { useXRift } from '@xrift/world-components'
 import { loadFonts } from '../shared/fonts'
 import { boot } from '../rendering/volume'
+import { startTitleMusic } from '../audio/titleMusic'
 
 const TITLE = 'MIST ROAD'
 const FONT = '"Shippori Mincho B1", "Yu Mincho", serif'
@@ -91,6 +92,13 @@ export function Opening({ onShown, onOpen }: {
   const [title, setTitle] = useState<ReturnType<typeof buildTitle> | null>(null)
   const clock = useRef({ phase: 'in' as 'in' | 'hold' | 'out', t: 0, waited: 0, calm: 0, settled: 0 })
 
+  // 曲は入室してすぐ始め、文字を消し始めるときに小さくする
+  const endMusic = useRef<((fade: number) => void) | null>(null)
+  useEffect(() => {
+    const end = endMusic.current = startTitleMusic(baseUrl)
+    return () => end(0)
+  }, [baseUrl])
+
   useEffect(() => {
     let alive = true
     let made: ReturnType<typeof buildTitle> | null = null
@@ -158,7 +166,7 @@ export function Opening({ onShown, onOpen }: {
       const ready = boot.settledAt >= 0 && boot.warmedAt >= 0
       c.settled += ready ? Math.min(dt, 1) : 0
       c.calm = ready && dt < .045 ? c.calm + 1 : 0
-      if (c.t >= T.hold && (c.calm >= 20 || c.settled > 3 || c.waited > MAX_WAIT)) { c.phase = 'out'; c.t = 0; onOpen?.() }
+      if (c.t >= T.hold && (c.calm >= 20 || c.settled > 3 || c.waited > MAX_WAIT)) { c.phase = 'out'; c.t = 0; endMusic.current?.(T.textOut + T.gap + T.reveal * .5); onOpen?.() }
       return
     }
     white.uniforms.uAlpha.value = 1 - ease(c.t / T.textOut)

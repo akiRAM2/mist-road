@@ -141,7 +141,7 @@ export function worldPatch<T extends Material>(material: T, { clip = 0, key = ''
           outgoingLight+=uAir.w*diffuseColor.rgb*vec3(1.,.89,.7)*max(0.,dot(normal,vv))*cone*26./(6.+dot(vViewPosition,vViewPosition))
             ${isRetro?'*returnGain(1.,cone*26./(6.+dot(vViewPosition,vViewPosition)))':''};
         }
-        ${key==='water'?'/* water optics */':'outgoingLight = inMist(outgoingLight, vWp);'}
+        ${key==='water'?'/* water optics */':'outgoingLight += diffuseColor.rgb*torchSpill(vWp, inverseTransformDirection(normal, viewMatrix));\n        outgoingLight = inMist(outgoingLight, vWp);'}
         #include <opaque_fragment>`)
       .replace(
         'void main() {',
@@ -216,7 +216,8 @@ export function worldPatch<T extends Material>(material: T, { clip = 0, key = ''
         vec2 offset=(mat3(viewMatrix)*vec3(rippleN.x,0.,rippleN.z)).xy;
         reflectedUV+=vec2(-offset.x,offset.y)*vec2(.045,.105)*(1.-.65*farShore);
         float edgeFade=1.-smoothstep(.45,.5,max(abs(reflectedUV.x-.5),abs(reflectedUV.y-.5)));
-        vec3 reflected=texture2D(uReflection,clamp(reflectedUV,.002,.998)).rgb;
+        // 影の底は inMist が最後に足すので、映り込みに入っている分は引く（二重に足すと水面だけ青く浮く）
+        vec3 reflected=max(texture2D(uReflection,clamp(reflectedUV,.002,.998)).rgb-uShadowFloor*uAir.y,0.);
         float shine=mix(.32,.85,fresnel)*mix(.73,1.,border)*edgeFade*uReflectionPower;
       `).replace('/* water optics */',`
         ${scatterSilt}

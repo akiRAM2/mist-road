@@ -53,6 +53,12 @@
 
 このほかの看板や塗装などのテクスチャは、`src/` のコードが実行時に描きます。
 
+## 音楽
+
+| ファイル | 内容 | 出どころ |
+| --- | --- | --- |
+| `bgm_title` | タイトル画面（ロード中）の曲 | `art/title_music.mjs` で合成。外部の音源は使っていない |
+
 ## 効果音（SE）
 
 `se01`〜`se10` と `se13` は、Stability AI の音声生成モデル [Stable Audio 3 medium](https://huggingface.co/stabilityai/stable-audio-3-medium) の出力です。KanaWorks_AI の Audio Studio MCP を使って手元の PC で生成し、切り出しと音量の調整をしました。
