@@ -142,7 +142,7 @@ export function Canopy(){
     return {leaf:appendCacheKey(leaf,'canopy-wind'),roof:appendCacheKey(roof,'canopy-roof')}
   },[leaves,map])
   return <>
-    <mesh geometry={top} material={mats.roof} raycast={()=>null}/>
-    <mesh geometry={geo} material={mats.leaf} raycast={()=>null}/>
+    <mesh geometry={top} material={mats.roof} renderOrder={2} raycast={()=>null}/>
+    <mesh geometry={geo} material={mats.leaf} renderOrder={1} raycast={()=>null}/>
   </>
 }

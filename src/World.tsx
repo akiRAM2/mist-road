@@ -32,7 +32,7 @@ import { FogWisps } from './atmosphere/FogWisps'
 import { PortalSmoke } from './atmosphere/PortalSmoke'
 import { RetroBloom } from './rendering/RetroBloom'
 import { StartBack } from './start/StartBack'
-import { compact } from './shared/quality'
+import { compact, useSlowScreen } from './shared/quality'
 import { Ambience } from './audio/Ambience'
 import { Tunnel } from './tunnel/Tunnel'
 import { Safe } from './shared/Safe'
@@ -107,6 +107,7 @@ function Road({ preview = false }: WorldProps) {
     else if(fps>56) next=Math.min(max,d.dpr+.1)
     if(Math.abs(next-d.dpr)>.01){ d.dpr=next; setDpr(next); d.cool=1.5 }
   })
+  useSlowScreen()
   const exterior=useRef<Group>(null)
   useFrame(({camera})=>{
     if(exterior.current) exterior.current.visible=camera.matrixWorld.elements[14]>-55

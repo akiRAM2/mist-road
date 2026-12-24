@@ -133,7 +133,7 @@ export function Sky() {
   })
 
   return (
-    <mesh ref={ref} material={mat} renderOrder={1} frustumCulled={false}>
+    <mesh ref={ref} material={mat} renderOrder={4} frustumCulled={false}>
       <sphereGeometry args={[200, 32, 16]} />
     </mesh>
   )

@@ -123,6 +123,9 @@ npm run dev
 | --- | --- | --- |
 | シェーダーの事前準備 | オープニングの裏でコンパイルと試し描きを済ませ、歩行中の停止を防ぐ | [`warmTour.ts`](src/shared/warmTour.ts)、[`shadowWarm.ts`](src/shared/shadowWarm.ts) |
 | 遠くの物の間引き | 距離と向きに応じて、描く草木や小物を減らす | [`quality.ts`](src/shared/quality.ts) の `useNearby`、`useDetail` |
+| 遅い PC での解像度の自動調整 | 45 fps を下回る PC でだけ、描画の解像度を縦横 0.65 倍まで下げる。速くならなければ戻す | [`quality.ts`](src/shared/quality.ts) の `useSlowScreen` |
+| 使わない土の読み飛ばし | 混ぜる割合が必ず 0 になる土のテクスチャを読まない。見た目は変わらない | [`weathering.ts`](src/rendering/weathering.ts) の `reach`、`reach2` |
+| 描く順番と水中の路面の削減 | 計算の重い地面と空を後に描き、隠れる画素の計算を省く。濁って見えない深さの路面は描かない | [`Swamp.tsx`](src/terrain/Swamp.tsx) の `renderOrder`、`slice`、[`Sky.tsx`](src/atmosphere/Sky.tsx) |
 
 ## クレジット
 

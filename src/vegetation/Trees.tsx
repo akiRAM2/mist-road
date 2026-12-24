@@ -26,11 +26,13 @@ function InstancedPart({
   material,
   items,
   shadow,
+  order = 0,
 }: {
   geometry: BufferGeometry
   material: Material
   items: TreeInstance[]
   shadow: boolean
+  order?: number
 }) {
   const ref = useRef<InstancedMesh>(null)
   useNearby(()=>[ref.current],33,8)
@@ -58,6 +60,7 @@ function InstancedPart({
       args={[geometry, material, items.length]}
       castShadow={shadow}
       receiveShadow={shadow}
+      renderOrder={order}
     />
   )
 }
@@ -124,7 +127,7 @@ export function Trees() {
       <group key={g.key}>
         {geo.bark && <InstancedPart geometry={geo.bark} material={materials.bark} items={g.items} shadow={!compact} />}
         {geo.foliage && (
-          <InstancedPart geometry={geo.foliage} material={materials.foliage} items={g.items} shadow={false} />
+          <InstancedPart geometry={geo.foliage} material={materials.foliage} items={g.items} shadow={false} order={1} />
         )}
       </group>
     )

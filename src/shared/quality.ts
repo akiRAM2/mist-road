@@ -1,10 +1,47 @@
-import { useFrame } from '@react-three/fiber'
-import { useLayoutEffect, useMemo, useRef } from 'react'
+import { useFrame, useThree } from '@react-three/fiber'
+import { useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 import {toWorld} from './constants'
+import { boot } from '../rendering/volume'
 import type { Group, InstancedMesh } from 'three'
 
 // XRift ホストの DPR や描画サイズには触れない。画面回転で品質を切り替えない。
 export const compact = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches
+
+/** 計測のときに止めるための口 */
+export const slowScreen={enabled:true}
+/**
+ * PC で描画が追いつかないとき（内蔵 GPU のノートPCなど）だけ、描画の細かさを下げる。十分速い PC では何もしない。
+ * 重さのほとんどは画素ごとの計算なので、細かさを下げた分だけ速くなる。
+ * 下げても速くならないとき（CPU 側の遅さや、省電力機能の 30 fps 制限）は元に戻し、以後は触らない。
+ */
+export function useSlowScreen(){
+  const setDpr=useThree(s=>s.setDpr)
+  const st=useRef({base:0,scale:1,acc:0,frames:0,cool:0,before:0,last:1,done:false})
+  useEffect(()=>()=>{ if(st.current.scale<1)setDpr(st.current.base) },[setDpr])
+  useFrame(({gl},dt)=>{
+    const d=st.current
+    if(compact||!slowScreen.enabled||d.done||boot.settledAt<0||boot.warmedAt<0||gl.xr.isPresenting)return
+    if(dt>.5){ d.acc=d.frames=0; return } // 別のタブから戻ったときなど
+    if((d.cool-=dt)>0)return
+    d.acc+=dt; d.frames++
+    if(d.acc<2.5)return
+    const fps=d.frames/d.acc
+    d.acc=d.frames=0
+    if(!d.base)d.base=gl.getPixelRatio()
+    if(d.before){
+      const helped=fps>d.before*1.1
+      d.before=0
+      if(!helped){ d.scale=d.last; d.done=true; setDpr(d.base*d.last); return }
+    }
+    if(fps>=45||d.scale<=SLOW_FLOOR)return
+    d.before=fps; d.last=d.scale
+    d.scale=Math.max(SLOW_FLOOR,Math.min(d.scale-.1,Math.round(d.scale*Math.sqrt(fps/52)*20)/20))
+    d.cool=1
+    setDpr(d.base*d.scale)
+  })
+}
+/** 描画の細かさの下限（縦横それぞれの倍率） */
+const SLOW_FLOOR=.65
 
 // インスタンスの全体境界だけでは、森が画面外でも全株が描画される。
 // 元の行列と色を保持し、距離か向きが変わった時だけ可視分を先頭に詰める。

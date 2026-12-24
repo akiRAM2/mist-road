@@ -34,7 +34,8 @@ export function weather(shader:string,key:string){
     'vec2(vWp.x+.71*vWp.z,abs(vWp.y)+.35*vWp.z)'
   const tile=road||loam?'0.,0.':stone||wall||wood?'.5,.5':'.5,0.'
   const scale=road||loam?'2.4':wall?'.69':stone?'1.29':wood?'5.4':'3.69'
-  return `uniform sampler2D uSurface; uniform sampler2D uPeat, uPeatNormal, uSoil, uSoilNormal, uGround2, uGround2Normal;
+  return `const bool everySoil=false; // true にすると省略なしで全部読む（見た目が同じことの確認用）
+    uniform sampler2D uSurface; uniform sampler2D uPeat, uPeatNormal, uSoil, uSoilNormal, uGround2, uGround2Normal;
     // 土 4 種のアトラス（0 乾いた土 1 泥 2 落ち葉 3 苔）。象限の縁がにじまないよう内側だけを、連続した微分で引く
     vec2 soilAt(int q, vec2 p){ vec2 o=vec2(float(q-q/2*2),1.-float(q/2))*.5; return o+.004+fract(p)*.492; }
     vec4 soilTap(sampler2D t,int q,vec2 p,vec2 gx,vec2 gy){ return textureGrad(t,soilAt(q,p),gx*.492,gy*.492); }
@@ -177,10 +178,15 @@ export function weather(shader:string,key:string){
           .05+1.8*wetness+.5*rut*smoothstep(.4,.7,n1)+1.1*smoothstep(.66,.76,1.-n0*.6-n1*.4),
           .02+1.1*smoothstep(.62,.74,n1)+.4*verge*smoothstep(.5,.7,n1)+.6*smoothstep(.7,.85,macro),
           (${loam?'1.':'(.4+.6*verge)'}*1.2*smoothstep(.66,.78,n0*.4+n1*.6))*(1.-wetness*.7));
-        vec3 c0=soilTapS(uSoil,0,sp,gx,gy).rgb;
-        vec3 c1=soilTapS(uSoil,1,sp,gx,gy).rgb;
-        vec3 c2=soilTapS(uSoil,2,sp,gx,gy).rgb;
-        vec3 c3=soilTapS(uSoil,3,sp,gx,gy).rgb;
+        // 混ぜる割合が必ず 0 になる土は読まない（見た目は同じ）。.9*明るさ+.35 が最大でも届かないかを、
+        // 画像ごとの明るさの上限（soil.webp を測った値に余裕を足したもの）で先に判定する
+        vec4 reach=w+vec4(1.13,.69,1.13,.93);
+        float floorW=max(max(w.x,w.y),max(w.z+.225,w.w+.09));
+        vec3 c0=vec3(0.),c1=vec3(0.),c2=vec3(0.),c3=vec3(0.);
+        if(everySoil||reach.x>floorW)c0=soilTapS(uSoil,0,sp,gx,gy).rgb;
+        if(everySoil||reach.y>floorW)c1=soilTapS(uSoil,1,sp,gx,gy).rgb;
+        if(everySoil||reach.z>floorW)c2=soilTapS(uSoil,2,sp,gx,gy).rgb;
+        if(everySoil||reach.w>floorW)c3=soilTapS(uSoil,3,sp,gx,gy).rgb;
         // 明るさを高さとみなして境目を食い込ませる（落ち葉は上に乗る）
         vec4 hgt=vec4(dot(c0,vec3(.33)),dot(c1,vec3(.33))*.6,dot(c2,vec3(.33))+.25,dot(c3,vec3(.33))+.1);
         vec4 k=w+hgt*.9; float top=max(max(k.x,k.y),max(k.z,k.w));
@@ -209,8 +215,15 @@ export function weather(shader:string,key:string){
         float camD=distance(cameraPosition,vWp);
         float lod2=smoothstep(42.,32.,camD), lodN=smoothstep(17.,11.,camD);
         vec3 d0=vec3(.5), d1=vec3(.5), d2=vec3(.5), d3=vec3(.5);
-        if(lod2>0.){ d0=soilTapS(uGround2,0,sp2,gx2,gy2).rgb; d1=soilTapS(uGround2,1,sp2,gx2,gy2).rgb;
-        d2=soilTapS(uGround2,2,sp2,gx2,gy2).rgb; d3=soilTapS(uGround2,3,sp2,gx2,gy2).rgb; }
+        if(lod2>0.){
+          // 1 組目と同じく、割合が必ず 0 になる種類は読まない（ground2.webp の明るさの上限から）
+          vec4 reach2=w2+vec4(.84,.7,.82,.77); float floor2=max(max(w2.x,w2.y),max(w2.z,w2.w));
+          d0=d1=d2=d3=vec3(0.);
+          if(everySoil||reach2.x>floor2)d0=soilTapS(uGround2,0,sp2,gx2,gy2).rgb;
+          if(everySoil||reach2.y>floor2)d1=soilTapS(uGround2,1,sp2,gx2,gy2).rgb;
+          if(everySoil||reach2.z>floor2)d2=soilTapS(uGround2,2,sp2,gx2,gy2).rgb;
+          if(everySoil||reach2.w>floor2)d3=soilTapS(uGround2,3,sp2,gx2,gy2).rgb;
+        }
         vec4 k2=w2+vec4(dot(d0,vec3(.33)),dot(d1,vec3(.33))*.7,dot(d2,vec3(.33)),dot(d3,vec3(.33)))*.8;
         float top2=max(max(k2.x,k2.y),max(k2.z,k2.w));
         vec4 b2=max(k2-top2+.3,0.); b2/=b2.x+b2.y+b2.z+b2.w;

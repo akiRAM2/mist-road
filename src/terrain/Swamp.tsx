@@ -92,12 +92,35 @@ export function ribbon(
   return g
 }
 
+/** 高さ y の範囲に掛かる三角形だけを残す。返す rows は、行 j の三角形がどこから始まるか（描く範囲の指定用） */
+function slice(g: BufferGeometry, across: number, along: number, keep: (lo: number, hi: number) => boolean) {
+  const y = g.attributes.position, src = g.index!
+  const idx: number[] = [], rows = [0]
+  for (let j = 0; j < along; j++) {
+    for (let k = j * across * 6; k < (j + 1) * across * 6; k += 3) {
+      const a = src.getX(k), b = src.getX(k + 1), c = src.getX(k + 2)
+      const ya = y.getY(a), yb = y.getY(b), yc = y.getY(c)
+      if (keep(Math.min(ya, yb, yc), Math.max(ya, yb, yc))) idx.push(a, b, c)
+    }
+    rows.push(idx.length)
+  }
+  const part = new BufferGeometry()
+  for (const name in g.attributes) part.setAttribute(name, g.attributes[name])
+  part.setIndex(idx)
+  part.boundingSphere = g.boundingSphere
+  return { part, rows }
+}
+
 /** 半分水に沈んだ道路と、左岸の土手、トンネルの上の山（スタート後方の決壊〜対岸まで連続） */
 const S_BACK = -18
 function Ground() {
   const span = PATH_LEN - S_BACK
   const across=compact?40:84, along=Math.ceil(span*(compact?1.85:2.5))
   const road = useMemo(() => ribbon(-ROAD_HALF, ROAD_HALF, S_BACK, PATH_LEN, across, along, roadHeight, [1, 11.2]), [across,along])
+  // 水中の路面だけを描く材質なので、画素ごとの計算で捨てられる三角形は最初から渡さない（見た目は同じ）。
+  // 乾いた路面は、懐中電灯の当たり先を調べるのにも使うので削らない
+  // 水中の路面は深さ .22 で完全に濁って見えなくなる（weathering.ts の diffuseColor.a）
+  const below = useMemo(() => slice(road, across, along, (lo, hi) => lo <= WATER_Y + .001 && hi >= -.221), [road, across, along])
   const bank = useMemo(
     () =>
       ribbon(
@@ -177,14 +200,17 @@ function Ground() {
     const start=Math.max(0,Math.floor(((s-reach-S_BACK)*along)/span))
     const end=Math.min(along,Math.ceil(((s+reach-S_BACK)*along)/span))
     road.setDrawRange(start*across*6,(end-start)*across*6)
+    const {part,rows}=below
+    part.setDrawRange(rows[start],Math.max(0,rows[end]-rows[start]))
   })
   return (
     <group>
-      <mesh geometry={road} material={mats.dry} receiveShadow />
-      <mesh userData={{swampSkipReflection:true}} geometry={road} material={mats.wet} receiveShadow renderOrder={1} />
+      {/* 地面はいちばん重い材質なので、手前の物を描いた後に描く（隠れる画素の計算を省く。見た目は同じ） */}
+      <mesh geometry={road} material={mats.dry} receiveShadow renderOrder={3} />
+      <mesh userData={{swampSkipReflection:true}} geometry={below.part} material={mats.wet} receiveShadow renderOrder={1} />
       <group ref={outside}>
-      <mesh geometry={bank} material={mats.mud} receiveShadow />
-      <mesh geometry={hill} material={mats.hillMat} />
+      <mesh geometry={bank} material={mats.mud} receiveShadow renderOrder={3} />
+      <mesh geometry={hill} material={mats.hillMat} renderOrder={3} />
       </group>
     </group>
   )
