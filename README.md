@@ -2,6 +2,9 @@
 
 懐中電灯を持って、夜の沼を抜ける一本道から沼尻隧道の崩落地点まで歩く [XRift](https://xrift.net) のワールドです。React Three Fiber と Three.js で作っています。
 
+- **ワールドに入る**：[XRift で MIST ROAD を開く](https://app.xrift.net/world/494b3023-fafe-40d7-bf52-0df1cd3379f9)
+- **制作の記事**：[XRiftワールド「MIST ROAD」を作るときのこだわり](https://note.com/akiram_vr/n/n74a3008f2992)（note）
+
 ![柳の下のカーブ。奥でコーンの反射帯が光っている](docs/bend.jpg)
 
 | 沼尻隧道の坑門 | 反射ベストを掛けたお地蔵さま |
