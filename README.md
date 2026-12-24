@@ -50,7 +50,76 @@ npm run dev
 | `public` | 配信する素材。Windows から XRift へ送るとサブフォルダの素材が 404 になることがあるため、平らに置く |
 | `art` | 素材を加工・生成したスクリプト |
 
-描画の工夫は [技術メモ](docs/TECHNICAL_NOTES.md) にまとめています。
+シェーダーや描画の技術は、下の[索引](#シェーダーと描画技術の索引)から該当ファイルをたどれます。仕組みの説明は [技術メモ](docs/TECHNICAL_NOTES.md) にあります。
+
+## シェーダーと描画技術の索引
+
+`コード中の名前` でファイル内を検索すると、該当箇所に着きます。多くは Three.js の標準材質に `onBeforeCompile` で GLSL を足したもので、画面全体にかけるポストエフェクトは使っていません。
+
+### 光と反射材
+
+| 技術 | 何をするか | 場所 |
+| --- | --- | --- |
+| 再帰反射 | 懐中電灯の光を、照らした人の方へ強く返す。汚れによるむらも付ける | [`materials.ts`](src/rendering/materials.ts) の `makeRetroMaterial` |
+| 部分的な再帰反射 | 1 つの材質のうち、反射テープやレンズの部分だけを光らせる（`tapeMask`） | [`Jizo.tsx`](src/road/Jizo.tsx)（ベスト）、[`Props.tsx`](src/road/Props.tsx) の `vanMaterial`、[`StreetLamp.tsx`](src/start/StreetLamp.tsx) の `yellowOnlyRetro` |
+| 反射材の光のにじみ | 反射材の位置に加算合成の板を置き、ブルームのように見せる | [`RetroBloom.tsx`](src/rendering/RetroBloom.tsx) の `RetroBloom` |
+| 照射面の光のにじみ | 懐中電灯が当たった場所を調べ、そこに淡いにじみを出す | [`RetroBloom.tsx`](src/rendering/RetroBloom.tsx) の `TorchHitBloom` |
+| 招き猫の光る目 | 懐中電灯・目・見る人がほぼ一直線に並ぶと、目とにじみが光る | [`ManekiNeko.tsx`](src/tunnel/ManekiNeko.tsx) の `eyeMaterial`、`halo` |
+| 懐中電灯の配光 | 光の模様の画像をスポットライトに投影する | [`Flashlight.tsx`](src/start/Flashlight.tsx) の `cookie` |
+| 懐中電灯の漏れ光 | 光の筋の外側にも弱い光を足す | [`volume.ts`](src/rendering/volume.ts) の `torchSpill` |
+| 街灯の漏れ光 | ライトを増やさず、灯具の下の電柱だけを明るくする | [`StreetLamp.tsx`](src/start/StreetLamp.tsx) の `lampSpill` |
+| ちらつき | 街灯の電圧低下と、懐中電灯の接触不良を再現する | [`dimming.ts`](src/shared/dimming.ts) の `VoltageDip`、`ContactFlicker` |
+| 隧道の暗さ | 位置ごとの暗さを書いたテクスチャで、坑内の環境光と月明かりを弱める | [`materials.ts`](src/rendering/materials.ts) の `darkMap`、`worldPatch` |
+
+### 霧と空
+
+| 技術 | 何をするか | 場所 |
+| --- | --- | --- |
+| 地表の霧と光の筋 | 視線に沿って霧の濃さと光の散乱を足し合わせる。各材質の中で計算する | [`volume.ts`](src/rendering/volume.ts) の `mistGLSL`、`inMist` |
+| 漂う霧 | 向きを世界に固定した半透明の板を、カメラの周囲で循環させる | [`FogWisps.tsx`](src/atmosphere/FogWisps.tsx) |
+| 坑口の煙 | 坑内から外へ流れ、広がって消える | [`PortalSmoke.tsx`](src/atmosphere/PortalSmoke.tsx) |
+| 空気中の粒子 | 懐中電灯や街灯の光に入った粒だけが光る | [`Atmosphere.tsx`](src/atmosphere/Atmosphere.tsx) の `Motes` |
+| 夜空 | 雲と、またたく星を計算で描く | [`Sky.tsx`](src/atmosphere/Sky.tsx) の `Sky` |
+| 遠景の霧 | 遠くの林にも手前の霧を重ね、輪郭だけが黒く浮くのを防ぐ | [`Sky.tsx`](src/atmosphere/Sky.tsx) の `withNearMist` |
+
+### 水面
+
+| 技術 | 何をするか | 場所 |
+| --- | --- | --- |
+| 平面反射 | 水面下に反転したカメラで低解像度の鏡像を撮り、水面に映す | [`planar.ts`](src/rendering/planar.ts) の `PlanarWater` |
+| 水面の見た目 | さざ波、フレネル反射、鏡像のゆがみを合成する | [`materials.ts`](src/rendering/materials.ts) の `worldPatch`（`key==='water'` の分岐） |
+| 足元の波紋 | 128×128 の格子で波を計算し、テクスチャで水面に渡す | [`waves.ts`](src/rendering/waves.ts) の `Ripples`、`waveShader` |
+| 水底の屈折 | 水に入る視線の曲がりに合わせて、沈んだ路面の模様をずらす | [`silt.ts`](src/rendering/silt.ts) の `refractBed` |
+| 濁りと泥の舞い上がり | 水深と泥の量から、水の色と透け方を決める | [`silt.ts`](src/rendering/silt.ts) の `scatterSilt` |
+| 風のうねり | 水面の頂点を上下させる。浮いた落ち葉も同じ波に乗る | [`wind.ts`](src/rendering/wind.ts) の `waterWindGLSL`、[`DriftLeaves.tsx`](src/terrain/DriftLeaves.tsx) |
+
+### 地面・岩・汚れ
+
+| 技術 | 何をするか | 場所 |
+| --- | --- | --- |
+| 確率的タイリング | テクスチャを場所ごとに回転・移動して混ぜ、繰り返しを隠す | [`weathering.ts`](src/rendering/weathering.ts) の `soilCells`、`soilTapS` |
+| 土の混合と濡れ | 乾いた土・泥・落ち葉・苔を混ぜ、轍、水たまり、濡れた艶を付ける | [`weathering.ts`](src/rendering/weathering.ts) の `weather` |
+| 地面のデカール | 泥の染み、苔、小枝などを地面に重ねる | [`GroundDecals.tsx`](src/terrain/GroundDecals.tsx)、[`TwigDecals.tsx`](src/terrain/TwigDecals.tsx) |
+| 岩の質感 | 3 方向から模様を投影し（トライプラナー）、ひび、苔、水際の濡れを付ける | [`rocks.ts`](src/terrain/rocks.ts) の `rockMaterial` |
+| 隧道の壁 | しみ、白い析出物、漏水の筋、奥ほど濃くなる苔を重ねる | [`Tunnel.tsx`](src/tunnel/Tunnel.tsx) の `weatherLining` |
+| ガードレールの汚れ | 上向きの面に土を積もらせ、泥の筋と錆を垂らす | [`StartBack.tsx`](src/start/StartBack.tsx) の `railMaterial`、`postMaterial` |
+
+### 草木と動き
+
+| 技術 | 何をするか | 場所 |
+| --- | --- | --- |
+| 柳の風揺れ | 根元を固定し、葉の先ほど遅れて大きく揺らす | [`wind.ts`](src/rendering/wind.ts) の `willowGLSL`、[`Trees.tsx`](src/vegetation/Trees.tsx)、[`Canopy.tsx`](src/vegetation/Canopy.tsx) |
+| 枝葉のディザ抜き | 視界をふさぐ枝葉を網点状に抜く。三人称ではカメラとアバターの間が対象 | [`materials.ts`](src/rendering/materials.ts) の `worldPatch`（`cover` の計算） |
+| 草の揺れ（VAT） | 頂点の動きをテクスチャに記録し、シェーダーで再生する | [`PoleGrass.tsx`](src/vegetation/PoleGrass.tsx) の `buildGrassVat` |
+| 紙垂の揺れ（VAT） | 起動時に振り子の動きを計算してテクスチャに記録し、再生する | [`shide.ts`](src/tunnel/shide.ts) |
+| 街灯の虫 | 羽虫と蛾の動きを頂点シェーダーで計算する | [`LampMoths.tsx`](src/start/LampMoths.tsx) |
+
+### 負荷を抑える仕組み
+
+| 技術 | 何をするか | 場所 |
+| --- | --- | --- |
+| シェーダーの事前準備 | オープニングの裏でコンパイルと試し描きを済ませ、歩行中の停止を防ぐ | [`warmTour.ts`](src/shared/warmTour.ts)、[`shadowWarm.ts`](src/shared/shadowWarm.ts) |
+| 遠くの物の間引き | 距離と向きに応じて、描く草木や小物を減らす | [`quality.ts`](src/shared/quality.ts) の `useNearby`、`useDetail` |
 
 ## クレジット
 
