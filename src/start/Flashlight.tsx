@@ -3,7 +3,7 @@ import { compact } from '../shared/quality'
 import { useCallback, useMemo, useRef } from 'react'
 import { useFrame, useLoader, useThree } from '@react-three/fiber'
 import { useGLTF } from '@react-three/drei'
-import { Grabbable, useInstanceState, useXRift, type GrabbableTransform } from '@xrift/world-components'
+import { Grabbable, useInstanceState, useViewpoint, useXRift, type GrabbableTransform } from '@xrift/world-components'
 import {
   CubeTexture, SRGBColorSpace,
   Mesh,
@@ -135,6 +135,7 @@ export function Flashlight({ index, id, transform, shadow = false, intensity = 2
   // （持ち方に関係なく「見ている所を照らす」。VR は手の向きのまま）
   const aimRef = useRef<Group>(null)
   const heldByMe = useRef(false)
+  const { getViewpoint } = useViewpoint()
   const getScene = useThree(s=>s.get)
   const toggle = useCallback(() => {
     // PC・タッチは保持中に通常の Interactable を押せない。猫への一度目の操作だけ転送する。
@@ -173,9 +174,9 @@ export function Flashlight({ index, id, transform, shadow = false, intensity = 2
     const aim = aimRef.current
     const torch = devTorch.enabled && index === 0
     if (aim && aim.parent) {
-      // 三人称（カメラが手元から離れている）では視線に合わせず、手に持った懐中電灯の向きのまま照らす
-      camera.getWorldPosition(vTmp2)
-      const thirdPerson = !torch && aim.parent.getWorldPosition(vTmp).distanceToSquared(vTmp2) > 1.1 * 1.1
+      // 三人称では視線に合わせず、手に持った懐中電灯の向きのまま照らす。
+      // カメラとの距離では判定しない（一人称で離れて掴むと、三人称扱いになって後ろを照らすため）
+      const thirdPerson = !torch && getViewpoint() === 'third-person'
       if ((heldByMe.current || torch) && !gl.xr.isPresenting && !thirdPerson) {
         aim.parent.getWorldQuaternion(qParent).invert()
         camera.getWorldQuaternion(qGoal)
